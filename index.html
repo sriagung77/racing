@@ -1,0 +1,1878 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moto Racing Learning Game</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow-x: hidden;
+            height: 100%;
+        }
+
+        .game-container {
+            min-height: 100%;
+            position: relative;
+        }
+
+        /* Animasi masuk */
+        @keyframes zoomIn {
+            from { transform: scale(0); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-30px); }
+            60% { transform: translateY(-15px); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 215, 0, 0.8); }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 0;
+            animation: bounce 2s infinite;
+        }
+
+        /* Menu utama */
+        .main-menu {
+            text-align: center;
+            padding: 40px 20px;
+            animation: zoomIn 1s ease-out 0.5s both;
+        }
+
+        .welcome-message {
+            font-size: 1.5rem;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .level-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .level-btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .level-btn.easy {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+        }
+
+        .level-btn.medium {
+            background: linear-gradient(45deg, #feca57, #ff9ff3);
+            color: white;
+        }
+
+        .level-btn.hard {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .level-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            animation: glow 1s infinite;
+        }
+
+        /* Input nama pemain */
+        .player-input {
+            margin-bottom: 30px;
+        }
+
+        .player-input input {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 3px solid #fff;
+            border-radius: 25px;
+            width: 300px;
+            max-width: 90%;
+            text-align: center;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .player-input input:focus {
+            border-color: #feca57;
+            box-shadow: 0 0 20px rgba(254, 202, 87, 0.5);
+        }
+
+        /* Area game */
+        .game-area {
+            display: none;
+            padding: 20px;
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.1);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .player-info {
+            color: white;
+            font-weight: bold;
+        }
+
+        .timer {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .score {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Track balapan */
+        .race-track {
+            background: linear-gradient(135deg, #87ceeb 0%, #98fb98 50%, #90ee90 100%);
+            height: 350px;
+            border-radius: 15px;
+            position: relative;
+            overflow: visible;
+            margin-bottom: 20px;
+            border: 5px solid #fff;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        /* Sirkuit berkelok-kelok berbentuk path */
+        .circuit-path {
+            position: absolute;
+            width: 95%;
+            height: 90%;
+            left: 2.5%;
+            top: 5%;
+            stroke: #333;
+            stroke-width: 60;
+            fill: none;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        /* Marka jalan tengah */
+        .road-marking {
+            position: absolute;
+            width: 95%;
+            height: 90%;
+            left: 2.5%;
+            top: 5%;
+            stroke: #fff;
+            stroke-width: 3;
+            fill: none;
+            stroke-dasharray: 20, 15;
+            animation: roadMarkingMove 2s linear infinite;
+        }
+
+        @keyframes roadMarkingMove {
+            0% { stroke-dashoffset: 0; }
+            100% { stroke-dashoffset: 35; }
+        }
+
+        /* Garis tepi jalan */
+        .road-edge-outer {
+            stroke: #666;
+            stroke-width: 70;
+        }
+
+        .road-edge-inner {
+            stroke: #ffd700;
+            stroke-width: 2;
+        }
+
+        .start-line {
+            position: absolute;
+            left: 7%;
+            top: 50%;
+            width: 60px;
+            height: 8px;
+            background: repeating-linear-gradient(
+                to right,
+                #fff 0px,
+                #fff 10px,
+                #000 10px,
+                #000 20px
+            );
+            z-index: 5;
+            transform: translateY(-50%) rotate(90deg);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .start-flag {
+            position: absolute;
+            left: 7%;
+            top: 35%;
+            font-size: 30px;
+            animation: flagWave 1s ease-in-out infinite;
+            z-index: 6;
+        }
+
+        @keyframes flagWave {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .finish-line {
+            position: absolute;
+            right: 7%;
+            top: 50%;
+            width: 60px;
+            height: 8px;
+            background: repeating-linear-gradient(
+                to right,
+                #fff 0px,
+                #fff 10px,
+                #000 10px,
+                #000 20px
+            );
+            z-index: 5;
+            transform: translateY(-50%) rotate(90deg);
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .finish-flag {
+            position: absolute;
+            right: 7%;
+            top: 35%;
+            font-size: 30px;
+            animation: flagWave 1s ease-in-out infinite;
+            z-index: 6;
+        }
+
+        /* Motor mengikuti path */
+        .motorcycle {
+            position: absolute;
+            width: 60px;
+            height: 40px;
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 10;
+            transform-origin: center center;
+            offset-path: path('M 80 175 Q 150 80, 300 100 Q 450 120, 500 175 Q 550 230, 700 210 Q 820 190, 920 175');
+            offset-distance: 0%;
+            offset-rotate: auto 0deg;
+        }
+
+        .motorcycle-body {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .motorcycle-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.5));
+            transform: scale(1.1);
+        }
+
+        .motorcycle.moving {
+            animation: motorcycleVibration 0.1s infinite alternate;
+        }
+
+        @keyframes motorcycleVibration {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-1px) rotate(0.5deg); }
+        }
+
+        .motorcycle.accelerating {
+            animation: motorcycleAcceleration 0.3s ease-out;
+        }
+
+        @keyframes motorcycleAcceleration {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(-2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        /* Efek asap knalpot */
+        .exhaust-smoke {
+            position: absolute;
+            left: -20px;
+            bottom: 15px;
+            width: 30px;
+            height: 20px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .smoke-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(200, 200, 200, 0.6);
+            border-radius: 50%;
+            animation: smokeAnimation 1s ease-out forwards;
+        }
+
+        @keyframes smokeAnimation {
+            0% {
+                opacity: 0.8;
+                transform: translateX(0) translateY(0) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-40px) translateY(-20px) scale(1.5);
+            }
+        }
+
+        /* Track decorations */
+        .track-decoration {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .tree {
+            bottom: 110px;
+            font-size: 30px;
+            animation: treeWind 3s ease-in-out infinite;
+        }
+
+        @keyframes treeWind {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(2deg); }
+        }
+
+        .cloud {
+            top: 20px;
+            font-size: 25px;
+            animation: cloudFloat 8s linear infinite;
+        }
+
+        @keyframes cloudFloat {
+            0% { transform: translateX(-50px); }
+            100% { transform: translateX(calc(100vw + 50px)); }
+        }
+
+        /* Karakter mekanik */
+        .mechanic-character {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 100px;
+            height: 100px;
+            background: #feca57;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            animation: bounce 3s infinite;
+        }
+
+        .mechanic-character:hover {
+            transform: scale(1.1);
+        }
+
+        .tip-bubble {
+            position: absolute;
+            bottom: 120px;
+            right: -50px;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            max-width: 250px;
+            display: none;
+            animation: zoomIn 0.5s ease-out;
+        }
+
+        .tip-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            right: 70px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 10px solid white;
+        }
+
+        /* Area pertanyaan */
+        .question-area {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            animation: zoomIn 0.8s ease-out;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .answer-btn {
+            padding: 15px 20px;
+            font-size: 1rem;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            line-height: 1.4;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: #4ecdc4;
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .answer-btn:hover {
+            border-color: #4ecdc4;
+            background: #f0f9ff;
+            transform: translateY(-2px);
+        }
+
+        .answer-btn:hover::before {
+            transform: scaleY(1);
+        }
+
+        .answer-btn.correct {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            color: white;
+            border-color: #44a08d;
+            animation: correctPulse 0.6s ease;
+        }
+
+        .answer-btn.wrong {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            border-color: #ee5a24;
+            animation: wrongShake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Scoreboard */
+        .scoreboard {
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: zoomIn 0.8s ease-out;
+        }
+
+        .scoreboard h3 {
+            text-align: center;
+            color: #feca57;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .score-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Tombol aksi */
+        .action-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.4);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            background: rgba(255,255,255,0.2);
+            height: 10px;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .level-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .answers {
+                grid-template-columns: 1fr;
+            }
+            
+            .mechanic-character {
+                width: 80px;
+                height: 80px;
+                font-size: 40px;
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="game-container"><!-- Header -->
+   <div class="header">
+    <h1 class="game-title" id="gameTitle">🏍️ MOTO RACING LEARNING GAME 🏍️</h1>
+   </div><!-- Menu Utama -->
+   <div class="main-menu" id="mainMenu">
+    <div class="welcome-message" id="welcomeMessage">
+     Selamat datang di game pembelajaran sistem kemudi dan suspensi sepeda motor!<br>
+      Pilih level kesulitan dan mulai balapan sambil belajar!
+    </div>
+    <div class="player-input"><input type="text" id="playerName" placeholder="Masukkan nama Anda" maxlength="20">
+    </div>
+    <div class="level-buttons"><button class="level-btn easy" onclick="startGame('easy')"> 🟢 MUDAH<br><small>10 Pertanyaan</small> </button> <button class="level-btn medium" onclick="startGame('medium')"> 🟡 SEDANG<br><small>15 Pertanyaan</small> </button> <button class="level-btn hard" onclick="startGame('hard')"> 🔴 SULIT<br><small>20 Pertanyaan</small> </button>
+    </div><button class="action-btn" onclick="showScoreboard()"> 🏆 LIHAT SKOR TERTINGGI </button>
+   </div><!-- Area Game -->
+   <div class="game-area" id="gameArea">
+    <div class="game-header">
+     <div class="player-info">
+      <div>
+       👤 <span id="currentPlayer">Pemain</span>
+      </div>
+      <div>
+       📊 Level: <span id="currentLevel">Easy</span>
+      </div>
+     </div>
+     <div class="timer" id="timer">
+      ⏱️ 00:00
+     </div>
+     <div class="score" id="scoreDisplay">
+      🏆 Skor: 0
+     </div>
+    </div>
+    <div class="progress-container">
+     <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="race-track"><!-- SVG untuk sirkuit berkelok -->
+     <svg class="circuit-path" viewbox="0 0 1000 350" xmlns="http://www.w3.org/2000/svg"><!-- Tepi luar jalan --> <path d="M 80 175 Q 150 80, 300 100 Q 450 120, 500 175 Q 550 230, 700 210 Q 820 190, 920 175" class="road-edge-outer" fill="none" /> <!-- Marka jalan tengah (putus-putus bergerak) --> <path d="M 80 175 Q 150 80, 300 100 Q 450 120, 500 175 Q 550 230, 700 210 Q 820 190, 920 175" class="road-marking" fill="none" /> <!-- Tepi dalam jalan (kuning) --> <path d="M 80 175 Q 150 80, 300 100 Q 450 120, 500 175 Q 550 230, 700 210 Q 820 190, 920 175" class="road-edge-inner" fill="none" stroke-dasharray="5, 5" />
+     </svg><!-- Garis start dan finish -->
+     <div class="start-flag">
+      🏁
+     </div>
+     <div class="start-line"></div>
+     <div class="finish-flag">
+      🏁
+     </div>
+     <div class="finish-line"></div><!-- Dekorasi track -->
+     <div class="track-decoration tree" style="left: 10%; top: 10%;">
+      🌳
+     </div>
+     <div class="track-decoration tree" style="left: 25%; top: 5%;">
+      🌲
+     </div>
+     <div class="track-decoration tree" style="left: 45%; top: 15%;">
+      🌳
+     </div>
+     <div class="track-decoration tree" style="left: 65%; top: 75%;">
+      🌲
+     </div>
+     <div class="track-decoration tree" style="left: 80%; top: 60%;">
+      🌳
+     </div>
+     <div class="track-decoration tree" style="left: 90%; top: 45%;">
+      🌲
+     </div>
+     <div class="track-decoration cloud" style="animation-delay: 0s;">
+      ☁️
+     </div>
+     <div class="track-decoration cloud" style="animation-delay: 4s;">
+      ⛅
+     </div>
+     <div class="motorcycle" id="motorcycle">
+      <div class="motorcycle-body">
+       <svg class="motorcycle-svg" viewbox="0 0 100 60" xmlns="http://www.w3.org/2000/svg"><!-- Body motor --> <ellipse cx="50" cy="35" rx="25" ry="8" fill="#ff6b6b" stroke="#cc5555" stroke-width="1" /> <!-- Roda belakang --> <circle cx="25" cy="45" r="12" fill="#333" stroke="#666" stroke-width="2" /> <circle cx="25" cy="45" r="8" fill="#444" /> <circle cx="25" cy="45" r="4" fill="#888" /> <!-- Roda depan --> <circle cx="75" cy="45" r="12" fill="#333" stroke="#666" stroke-width="2" /> <circle cx="75" cy="45" r="8" fill="#444" /> <circle cx="75" cy="45" r="4" fill="#888" /> <!-- Rangka --> <line x1="25" y1="35" x2="75" y2="35" stroke="#888" stroke-width="3" /> <line x1="50" y1="25" x2="50" y2="45" stroke="#888" stroke-width="2" /> <!-- Stang --> <line x1="70" y1="25" x2="80" y2="25" stroke="#666" stroke-width="3" /> <circle cx="80" cy="25" r="2" fill="#444" /> <!-- Knalpot --> <ellipse cx="20" cy="40" rx="8" ry="3" fill="#666" stroke="#444" stroke-width="1" /> <!-- Pengendara --> <circle cx="45" cy="20" r="6" fill="#feca57" /> <ellipse cx="45" cy="30" rx="8" ry="10" fill="#4ecdc4" /> <!-- Helm --> <circle cx="45" cy="20" r="7" fill="#ff9ff3" opacity="0.8" /> <circle cx="47" cy="18" r="2" fill="#fff" opacity="0.6" />
+       </svg>
+       <div class="exhaust-smoke" id="exhaustSmoke"></div>
+      </div>
+     </div>
+    </div>
+    <div class="question-area" id="questionArea">
+     <div class="question-text" id="questionText">
+      Memuat pertanyaan...
+     </div>
+     <div class="answers" id="answersContainer"></div>
+    </div>
+    <div style="text-align: center;"><button class="action-btn" onclick="backToMenu()">🏠 KEMBALI KE MENU</button> <button class="action-btn" onclick="toggleEngineSound()" id="soundToggle">🔊 SUARA MESIN</button>
+    </div>
+   </div><!-- Scoreboard -->
+   <div class="scoreboard" id="scoreboard">
+    <h3>🏆 PAPAN SKOR TERTINGGI 🏆</h3>
+    <div class="score-list" id="scoreList"></div>
+    <div style="text-align: center; margin-top: 20px;"><button class="action-btn" onclick="hideScoreboard()">TUTUP</button>
+    </div>
+   </div><!-- Karakter Mekanik -->
+   <div class="mechanic-character" id="mechanicCharacter" onclick="showTip()">
+    👨‍🔧 
+    <div class="tip-bubble" id="tipBubble"><strong>Tips Mekanik:</strong><br><span id="tipText">Klik saya untuk mendapat tips!</span>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Konfigurasi default
+        const defaultConfig = {
+            game_title: "🏍️ MOTO RACING LEARNING GAME 🏍️",
+            welcome_message: "Selamat datang di game pembelajaran sistem kemudi dan suspensi sepeda motor!\nPilih level kesulitan dan mulai balapan sambil belajar!"
+        };
+
+        // Variabel game
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let gameTimer = 0;
+        let timerInterval;
+        let gameLevel = 'easy';
+        let playerName = '';
+        let gameQuestions = [];
+        let gameStartTime = 0;
+        let allScores = [];
+
+        // Bank pertanyaan berdasarkan level
+        const questionBank = {
+            easy: [
+                {
+                    question: "Apa fungsi utama sistem kemudi pada sepeda motor?",
+                    answers: [
+                        "Mengatur arah pergerakan kendaraan",
+                        "Menambah kecepatan motor",
+                        "Mengurangi getaran mesin",
+                        "Mengatur suhu mesin"
+                    ],
+                    correct: 0,
+                    tip: "Sistem kemudi berfungsi untuk mengontrol arah kendaraan!"
+                },
+                {
+                    question: "Komponen utama sistem suspensi depan sepeda motor adalah?",
+                    answers: [
+                        "Karburator",
+                        "Shock absorber (peredam kejut)",
+                        "Radiator",
+                        "Alternator"
+                    ],
+                    correct: 1,
+                    tip: "Shock absorber meredam guncangan dari jalan!"
+                },
+                {
+                    question: "Berapa derajat maksimal putaran stang motor pada umumnya?",
+                    answers: [
+                        "30-45 derajat",
+                        "60-90 derajat",
+                        "15-25 derajat",
+                        "90-120 derajat"
+                    ],
+                    correct: 0,
+                    tip: "Putaran stang terbatas untuk menjaga stabilitas!"
+                },
+                {
+                    question: "Apa yang terjadi jika oli shock absorber habis?",
+                    answers: [
+                        "Motor lebih cepat",
+                        "Getaran berlebihan dan tidak nyaman",
+                        "Konsumsi BBM hemat",
+                        "Suara mesin lebih halus"
+                    ],
+                    correct: 1,
+                    tip: "Oli shock absorber penting untuk kenyamanan berkendara!"
+                },
+                {
+                    question: "Komponen yang menghubungkan roda depan dengan rangka adalah?",
+                    answers: [
+                        "Swing arm",
+                        "Fork (garpu depan)",
+                        "Chain guide",
+                        "Brake disc"
+                    ],
+                    correct: 1,
+                    tip: "Fork adalah garpu depan yang menopang roda!"
+                },
+                {
+                    question: "Fungsi bearing pada sistem kemudi adalah?",
+                    answers: [
+                        "Menambah tenaga mesin",
+                        "Mengurangi gesekan saat berbelok",
+                        "Mengatur campuran udara",
+                        "Mendinginkan mesin"
+                    ],
+                    correct: 1,
+                    tip: "Bearing mengurangi gesekan untuk kemudi yang smooth!"
+                },
+                {
+                    question: "Tanda-tanda shock absorber rusak adalah?",
+                    answers: [
+                        "Mesin overheat",
+                        "Motor sulit distarter",
+                        "Bouncing berlebihan saat melewati lubang",
+                        "Lampu tidak menyala"
+                    ],
+                    correct: 2,
+                    tip: "Shock rusak membuat motor tidak stabil!"
+                },
+                {
+                    question: "Perawatan rutin sistem kemudi meliputi?",
+                    answers: [
+                        "Ganti oli mesin",
+                        "Cek dan lumasi bearing kemudi",
+                        "Isi bensin",
+                        "Cuci motor"
+                    ],
+                    correct: 1,
+                    tip: "Bearing kemudi perlu dilumasi secara rutin!"
+                },
+                {
+                    question: "Suspensi belakang sepeda motor umumnya menggunakan?",
+                    answers: [
+                        "Mono shock atau twin shock",
+                        "Leaf spring",
+                        "Coil spring saja",
+                        "Air suspension"
+                    ],
+                    correct: 0,
+                    tip: "Mono shock atau twin shock adalah jenis suspensi belakang!"
+                },
+                {
+                    question: "Apa akibat jika stang motor bengkok?",
+                    answers: [
+                        "Motor lebih irit BBM",
+                        "Kemudi tidak presisi dan berbahaya",
+                        "Suara mesin lebih halus",
+                        "Lampu lebih terang"
+                    ],
+                    correct: 1,
+                    tip: "Stang bengkok sangat berbahaya untuk keselamatan!"
+                }
+            ],
+            medium: [
+                {
+                    question: "Sudut caster pada sistem kemudi berfungsi untuk?",
+                    answers: [
+                        "Memberikan stabilitas arah dan self-centering",
+                        "Menambah kecepatan maksimal",
+                        "Mengurangi konsumsi BBM",
+                        "Meningkatkan tenaga mesin"
+                    ],
+                    correct: 0,
+                    tip: "Caster angle memberikan stabilitas kemudi!"
+                },
+                {
+                    question: "Trail pada geometri kemudi adalah?",
+                    answers: [
+                        "Jarak antara titik kontak ban dengan perpanjangan steering axis",
+                        "Panjang swing arm",
+                        "Diameter roda",
+                        "Tinggi shock absorber"
+                    ],
+                    correct: 0,
+                    tip: "Trail mempengaruhi stabilitas dan handling motor!"
+                },
+                {
+                    question: "Jenis suspensi yang menggunakan gas nitrogen adalah?",
+                    answers: [
+                        "Conventional shock",
+                        "Gas charged shock absorber",
+                        "Leaf spring",
+                        "Torsion bar"
+                    ],
+                    correct: 1,
+                    tip: "Gas nitrogen mencegah foaming pada oli shock!"
+                },
+                {
+                    question: "Preload pada shock absorber berfungsi untuk?",
+                    answers: [
+                        "Mengatur tinggi motor dan initial compression",
+                        "Menambah kecepatan",
+                        "Menghemat BBM",
+                        "Mengurangi noise"
+                    ],
+                    correct: 0,
+                    tip: "Preload mengatur posisi awal suspensi!"
+                },
+                {
+                    question: "Compression damping pada shock absorber mengontrol?",
+                    answers: [
+                        "Kecepatan kompresi saat menerima beban",
+                        "Suhu mesin",
+                        "Tekanan ban",
+                        "Aliran BBM"
+                    ],
+                    correct: 0,
+                    tip: "Compression damping mengatur kecepatan pemampatan!"
+                },
+                {
+                    question: "Rebound damping berfungsi untuk?",
+                    answers: [
+                        "Mengatur kecepatan kembali ke posisi normal",
+                        "Menambah tenaga mesin",
+                        "Mengatur campuran udara",
+                        "Mendinginkan radiator"
+                    ],
+                    correct: 0,
+                    tip: "Rebound damping mengontrol kecepatan ekspansi shock!"
+                },
+                {
+                    question: "Wheelbase mempengaruhi karakteristik handling dengan cara?",
+                    answers: [
+                        "Wheelbase panjang = lebih stabil, pendek = lebih lincah",
+                        "Wheelbase tidak berpengaruh",
+                        "Wheelbase hanya mempengaruhi kecepatan",
+                        "Wheelbase hanya untuk estetika"
+                    ],
+                    correct: 0,
+                    tip: "Wheelbase adalah jarak antara as roda depan dan belakang!"
+                },
+                {
+                    question: "Fungsi stabilizer bar pada suspensi adalah?",
+                    answers: [
+                        "Mengurangi body roll saat berbelok",
+                        "Menambah kecepatan",
+                        "Menghemat BBM",
+                        "Mengurangi noise"
+                    ],
+                    correct: 0,
+                    tip: "Stabilizer bar mengurangi kemiringan body!"
+                },
+                {
+                    question: "Progressive spring rate artinya?",
+                    answers: [
+                        "Kekakuan per bertambah seiring dengan kompresi",
+                        "Per selalu sama kekakuannya",
+                        "Per semakin lunak",
+                        "Per tidak berfungsi"
+                    ],
+                    correct: 0,
+                    tip: "Progressive spring memberikan karakteristik yang berubah!"
+                },
+                {
+                    question: "Rake angle pada motor sport umumnya?",
+                    answers: [
+                        "Lebih kecil untuk handling yang responsif",
+                        "Lebih besar untuk kenyamanan",
+                        "Tidak berpengaruh",
+                        "Selalu sama untuk semua motor"
+                    ],
+                    correct: 0,
+                    tip: "Rake angle kecil membuat steering lebih responsif!"
+                },
+                {
+                    question: "Fungsi dust seal pada shock absorber?",
+                    answers: [
+                        "Mencegah kotoran masuk ke dalam shock",
+                        "Menambah oli shock",
+                        "Mengurangi berat motor",
+                        "Menambah kecepatan"
+                    ],
+                    correct: 0,
+                    tip: "Dust seal melindungi komponen internal shock!"
+                },
+                {
+                    question: "Karakteristik suspensi untuk touring adalah?",
+                    answers: [
+                        "Soft setting untuk kenyamanan jarak jauh",
+                        "Hard setting untuk performa",
+                        "Tidak ada perbedaan",
+                        "Hanya fokus pada kecepatan"
+                    ],
+                    correct: 0,
+                    tip: "Touring membutuhkan kenyamanan untuk perjalanan jauh!"
+                },
+                {
+                    question: "Apa itu bottoming out pada suspensi?",
+                    answers: [
+                        "Suspensi terkompresi maksimal dan mentok",
+                        "Suspensi tidak berfungsi",
+                        "Suspensi terlalu keras",
+                        "Suspensi bocor"
+                    ],
+                    correct: 0,
+                    tip: "Bottoming out terjadi saat suspensi mentok!"
+                },
+                {
+                    question: "Fungsi needle bearing pada head tube?",
+                    answers: [
+                        "Memungkinkan rotasi smooth pada steering head",
+                        "Menambah kekuatan rangka",
+                        "Mengurangi berat motor",
+                        "Mengatur suhu mesin"
+                    ],
+                    correct: 0,
+                    tip: "Needle bearing memungkinkan putaran halus kemudi!"
+                },
+                {
+                    question: "Adjustable shock absorber memiliki pengaturan?",
+                    answers: [
+                        "Preload, compression, dan rebound damping",
+                        "Hanya preload",
+                        "Hanya warna",
+                        "Tidak bisa diatur"
+                    ],
+                    correct: 0,
+                    tip: "Shock adjustable bisa disetel sesuai kebutuhan!"
+                }
+            ],
+            hard: [
+                {
+                    question: "Pada sistem kemudi dengan geometri tertentu, jika trail terlalu besar akan menyebabkan?",
+                    answers: [
+                        "Steering effort tinggi dan self-centering berlebihan",
+                        "Motor tidak bisa berbelok",
+                        "Kecepatan maksimal berkurang",
+                        "Konsumsi BBM boros"
+                    ],
+                    correct: 0,
+                    tip: "Trail berlebihan membuat kemudi berat!"
+                },
+                {
+                    question: "Dalam tuning suspensi, apa efek mengurangi compression damping?",
+                    answers: [
+                        "Suspensi lebih cepat terkompresi, lebih soft",
+                        "Suspensi lebih keras",
+                        "Tidak ada perubahan",
+                        "Motor lebih cepat"
+                    ],
+                    correct: 0,
+                    tip: "Compression damping rendah = suspensi lebih empuk!"
+                },
+                {
+                    question: "Fenomena 'tank slapper' pada motor disebabkan oleh?",
+                    answers: [
+                        "Ketidakstabilan geometri kemudi pada kecepatan tinggi",
+                        "Mesin overheat",
+                        "Ban bocor",
+                        "Rem blong"
+                    ],
+                    correct: 0,
+                    tip: "Tank slapper adalah osilasi berbahaya pada kemudi!"
+                },
+                {
+                    question: "Pada suspensi linkage system, fungsi rocker arm adalah?",
+                    answers: [
+                        "Mengubah rasio leverage dan karakteristik suspensi",
+                        "Menambah kekuatan mesin",
+                        "Mengatur aliran oli",
+                        "Mendinginkan shock"
+                    ],
+                    correct: 0,
+                    tip: "Rocker arm mengubah karakteristik kerja suspensi!"
+                },
+                {
+                    question: "Dalam setting suspensi balap, apa tujuan menaikkan rear ride height?",
+                    answers: [
+                        "Mengurangi rake angle untuk handling lebih agresif",
+                        "Menambah kenyamanan",
+                        "Menghemat BBM",
+                        "Mengurangi noise"
+                    ],
+                    correct: 0,
+                    tip: "Ride height mempengaruhi geometri dan handling!"
+                },
+                {
+                    question: "Cavitation pada shock absorber terjadi ketika?",
+                    answers: [
+                        "Oli shock berbusa karena gerakan cepat dan panas",
+                        "Shock bocor",
+                        "Per patah",
+                        "Bearing rusak"
+                    ],
+                    correct: 0,
+                    tip: "Cavitation mengurangi efektivitas damping!"
+                },
+                {
+                    question: "Pada suspensi dengan reservoir terpisah, fungsi reservoir adalah?",
+                    answers: [
+                        "Menyediakan volume oli tambahan dan gas pressurization",
+                        "Hanya untuk estetika",
+                        "Menambah berat",
+                        "Mengurangi kecepatan"
+                    ],
+                    correct: 0,
+                    tip: "Reservoir mencegah cavitation dan fade!"
+                },
+                {
+                    question: "Anti-squat geometry pada suspensi belakang berfungsi untuk?",
+                    answers: [
+                        "Mengurangi kompresi suspensi saat akselerasi",
+                        "Menambah kecepatan maksimal",
+                        "Menghemat BBM",
+                        "Mengurangi getaran"
+                    ],
+                    correct: 0,
+                    tip: "Anti-squat mencegah motor 'jongkok' saat gas!"
+                },
+                {
+                    question: "Dalam analisis kinematik suspensi, instant center adalah?",
+                    answers: [
+                        "Titik pusat rotasi sesaat dari gerakan suspensi",
+                        "Pusat gravitasi motor",
+                        "Titik kontak ban",
+                        "Pusat mesin"
+                    ],
+                    correct: 0,
+                    tip: "Instant center menentukan karakteristik gerakan suspensi!"
+                },
+                {
+                    question: "Efek dari mengurangi unsprung weight pada suspensi adalah?",
+                    answers: [
+                        "Meningkatkan respons suspensi dan traksi ban",
+                        "Motor lebih berat",
+                        "Konsumsi BBM boros",
+                        "Suara lebih keras"
+                    ],
+                    correct: 0,
+                    tip: "Unsprung weight rendah = handling lebih baik!"
+                },
+                {
+                    question: "Pada sistem kemudi dengan offset triple clamp, efeknya terhadap trail adalah?",
+                    answers: [
+                        "Offset lebih besar mengurangi trail",
+                        "Tidak berpengaruh",
+                        "Selalu menambah trail",
+                        "Hanya mempengaruhi estetika"
+                    ],
+                    correct: 0,
+                    tip: "Offset triple clamp mengubah trail dan handling!"
+                },
+                {
+                    question: "Dalam tuning suspensi untuk sirkuit, mengapa sering digunakan asymmetric damping?",
+                    answers: [
+                        "Compression dan rebound disetel berbeda sesuai karakteristik sirkuit",
+                        "Untuk menghemat biaya",
+                        "Tidak ada alasan khusus",
+                        "Hanya untuk penampilan"
+                    ],
+                    correct: 0,
+                    tip: "Asymmetric damping dioptimalkan untuk kondisi spesifik!"
+                },
+                {
+                    question: "Fenomena 'pogo' pada suspensi disebabkan oleh?",
+                    answers: [
+                        "Rebound damping terlalu rendah menyebabkan osilasi",
+                        "Preload terlalu tinggi",
+                        "Per terlalu keras",
+                        "Oli shock habis"
+                    ],
+                    correct: 0,
+                    tip: "Pogo adalah bouncing berlebihan karena damping kurang!"
+                },
+                {
+                    question: "Dalam desain suspensi, apa keuntungan rising rate linkage?",
+                    answers: [
+                        "Spring rate bertambah progresif seiring kompresi",
+                        "Lebih murah produksi",
+                        "Lebih ringan",
+                        "Lebih mudah maintenance"
+                    ],
+                    correct: 0,
+                    tip: "Rising rate memberikan karakteristik progresif!"
+                },
+                {
+                    question: "Pada analisis handling, understeer pada motor disebabkan oleh?",
+                    answers: [
+                        "Front tire kehilangan grip lebih dulu dari rear",
+                        "Mesin kurang bertenaga",
+                        "Ban terlalu keras",
+                        "Shock terlalu empuk"
+                    ],
+                    correct: 0,
+                    tip: "Understeer = roda depan slip duluan saat berbelok!"
+                },
+                {
+                    question: "Fungsi dari bump rubber pada shock absorber adalah?",
+                    answers: [
+                        "Mencegah kerusakan saat suspensi fully compressed",
+                        "Menambah kenyamanan",
+                        "Mengurangi noise",
+                        "Mengatur preload"
+                    ],
+                    correct: 0,
+                    tip: "Bump rubber melindungi shock dari benturan keras!"
+                },
+                {
+                    question: "Dalam setting suspensi, apa efek dari menaikkan rear preload?",
+                    answers: [
+                        "Menaikkan rear end dan mengubah rake angle",
+                        "Motor lebih cepat",
+                        "Konsumsi BBM hemat",
+                        "Suara mesin halus"
+                    ],
+                    correct: 0,
+                    tip: "Preload belakang mempengaruhi geometri keseluruhan!"
+                },
+                {
+                    question: "Pada suspensi dengan external reservoir, mengapa sering menggunakan floating piston?",
+                    answers: [
+                        "Memisahkan oli dan gas untuk mencegah emulsification",
+                        "Menambah volume oli",
+                        "Mengurangi berat",
+                        "Hanya untuk penampilan"
+                    ],
+                    correct: 0,
+                    tip: "Floating piston menjaga kualitas oli shock!"
+                },
+                {
+                    question: "Dalam analisis dinamika kendaraan, apa itu scrub radius pada sistem kemudi?",
+                    answers: [
+                        "Jarak antara centerline ban dengan steering axis di ground contact",
+                        "Radius putar minimum",
+                        "Jarak antar roda",
+                        "Diameter roda"
+                    ],
+                    correct: 0,
+                    tip: "Scrub radius mempengaruhi feedback dan effort kemudi!"
+                },
+                {
+                    question: "Pada suspensi dengan multi-link system, keuntungan utamanya adalah?",
+                    answers: [
+                        "Kontrol independen terhadap camber, toe, dan caster",
+                        "Lebih murah",
+                        "Lebih ringan",
+                        "Lebih sederhana"
+                    ],
+                    correct: 0,
+                    tip: "Multi-link memberikan kontrol geometri yang presisi!"
+                }
+            ]
+        };
+
+        // Tips mekanik
+        const mechanicTips = [
+            "Selalu cek kondisi bearing kemudi secara rutin!",
+            "Oli shock absorber harus diganti setiap 20.000 km!",
+            "Jangan lupa lumasi nipple grease pada suspensi!",
+            "Periksa kebengkokan stang setelah terjatuh!",
+            "Setting preload sesuai berat pengendara!",
+            "Gunakan torque wrench untuk baut kemudi!",
+            "Cek alignment roda secara berkala!",
+            "Jangan modifikasi geometri tanpa perhitungan!"
+        ];
+
+        // Data handler untuk SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allScores = data || [];
+                updateScoreboardDisplay();
+            }
+        };
+
+        // Inisialisasi SDK
+        async function initializeSDK() {
+            try {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            } catch (error) {
+                console.error("Error initializing SDK:", error);
+            }
+        }
+
+        // Inisialisasi Element SDK
+        async function initializeElementSDK() {
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig: defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('gameTitle').textContent = config.game_title || defaultConfig.game_title;
+                        document.getElementById('welcomeMessage').innerHTML = (config.welcome_message || defaultConfig.welcome_message).replace(/\n/g, '<br>');
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["game_title", config.game_title || defaultConfig.game_title],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message]
+                    ])
+                });
+            }
+        }
+
+        // Fungsi untuk memulai game
+        function startGame(level) {
+            const nameInput = document.getElementById('playerName');
+            if (!nameInput.value.trim()) {
+                nameInput.style.borderColor = '#ff6b6b';
+                nameInput.placeholder = 'Nama harus diisi!';
+                return;
+            }
+
+            playerName = nameInput.value.trim();
+            gameLevel = level;
+            currentQuestionIndex = 0;
+            currentScore = 0;
+            gameTimer = 0;
+            gameStartTime = Date.now();
+
+            // Pilih pertanyaan berdasarkan level
+            gameQuestions = [...questionBank[level]].sort(() => Math.random() - 0.5);
+
+            // Update UI
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameArea').style.display = 'block';
+            document.getElementById('currentPlayer').textContent = playerName;
+            document.getElementById('currentLevel').textContent = level.toUpperCase();
+            document.getElementById('scoreDisplay').textContent = `🏆 Skor: ${currentScore}`;
+
+            // Mulai timer
+            startTimer();
+            
+            // Load pertanyaan pertama
+            loadQuestion();
+            
+            // Play sound effect (simulasi)
+            playSound('start');
+        }
+
+        // Fungsi timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                gameTimer++;
+                const minutes = Math.floor(gameTimer / 60);
+                const seconds = gameTimer % 60;
+                document.getElementById('timer').textContent = 
+                    `⏱️ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Fungsi load pertanyaan
+        function loadQuestion() {
+            if (currentQuestionIndex >= gameQuestions.length) {
+                endGame();
+                return;
+            }
+
+            const question = gameQuestions[currentQuestionIndex];
+            document.getElementById('questionText').textContent = question.question;
+            
+            const answersContainer = document.getElementById('answersContainer');
+            answersContainer.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                
+                // Buat jawaban terstruktur mirip soal
+                const optionLabel = document.createElement('strong');
+                optionLabel.textContent = `${String.fromCharCode(65 + index)}. `;
+                optionLabel.style.marginRight = '8px';
+                optionLabel.style.color = '#4ecdc4';
+                
+                const answerText = document.createElement('span');
+                answerText.textContent = answer;
+                
+                button.appendChild(optionLabel);
+                button.appendChild(answerText);
+                button.onclick = () => selectAnswer(index);
+                answersContainer.appendChild(button);
+            });
+
+            // Update progress bar
+            const progress = ((currentQuestionIndex + 1) / gameQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+
+            // Animate motorcycle - mengikuti path sirkuit berkelok
+            const motorcycle = document.getElementById('motorcycle');
+            const offsetDistance = (currentQuestionIndex / gameQuestions.length) * 100;
+            motorcycle.style.offsetDistance = `${offsetDistance}%`;
+            
+            // Tambahkan efek bergerak jika bukan pertanyaan pertama
+            if (currentQuestionIndex > 0) {
+                animateMotorcycleMovement();
+                playSound('engine');
+            }
+        }
+
+        // Fungsi pilih jawaban
+        function selectAnswer(selectedIndex) {
+            const question = gameQuestions[currentQuestionIndex];
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            // Disable all buttons
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (selectedIndex === question.correct) {
+                // Jawaban benar
+                buttons[selectedIndex].classList.add('correct');
+                currentScore += getScoreForLevel(gameLevel);
+                document.getElementById('scoreDisplay').textContent = `🏆 Skor: ${currentScore}`;
+                playSound('correct');
+                
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }, 1500);
+            } else {
+                // Jawaban salah
+                buttons[selectedIndex].classList.add('wrong');
+                buttons[question.correct].classList.add('correct');
+                playSound('wrong');
+                
+                // Show tip
+                showQuestionTip(question.tip);
+                
+                setTimeout(() => {
+                    // Reset buttons
+                    buttons.forEach(btn => {
+                        btn.classList.remove('correct', 'wrong');
+                        btn.style.pointerEvents = 'auto';
+                    });
+                }, 2000);
+            }
+        }
+
+        // Fungsi skor berdasarkan level
+        function getScoreForLevel(level) {
+            switch(level) {
+                case 'easy': return 10;
+                case 'medium': return 15;
+                case 'hard': return 25;
+                default: return 10;
+            }
+        }
+
+        // Fungsi akhir game
+        async function endGame() {
+            clearInterval(timerInterval);
+            
+            // Animasi motor sampai finish line (100% path)
+            const motorcycle = document.getElementById('motorcycle');
+            motorcycle.style.offsetDistance = '100%';
+            
+            // Efek finish yang spektakuler
+            motorcycle.classList.add('moving');
+            createExhaustSmoke();
+            
+            setTimeout(() => {
+                motorcycle.classList.remove('moving');
+            }, 2000);
+            
+            const totalTime = Math.floor((Date.now() - gameStartTime) / 1000);
+            const timeBonus = Math.max(0, 300 - totalTime); // Bonus untuk waktu cepat
+            const finalScore = currentScore + timeBonus;
+
+            // Simpan skor
+            if (allScores.length < 999) {
+                const scoreData = {
+                    player_name: playerName,
+                    score: finalScore,
+                    level: gameLevel,
+                    time_taken: totalTime,
+                    questions_answered: gameQuestions.length,
+                    created_at: new Date().toISOString()
+                };
+
+                const createResult = await window.dataSdk.create(scoreData);
+                if (!createResult.isOk) {
+                    console.error("Failed to save score");
+                }
+            } else {
+                // Tampilkan pesan inline alih-alih alert
+                const warningDiv = document.createElement('div');
+                warningDiv.style.cssText = `
+                    background: #ff6b6b; 
+                    color: white; 
+                    padding: 15px; 
+                    border-radius: 10px; 
+                    margin: 20px 0; 
+                    text-align: center;
+                    font-weight: bold;
+                `;
+                warningDiv.textContent = "Batas maksimum 999 skor tercapai. Skor tidak dapat disimpan.";
+                document.getElementById('questionArea').appendChild(warningDiv);
+            }
+
+            // Show completion message
+            document.getElementById('questionArea').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <h2 style="color: #4ecdc4; margin-bottom: 20px; animation: bounce 1s infinite;">🏁 FINISH! 🏁</h2>
+                    <p style="font-size: 1.2rem; margin-bottom: 15px;">
+                        <strong>${playerName}</strong>, Anda telah menyelesaikan level <strong>${gameLevel.toUpperCase()}</strong>!
+                    </p>
+                    <div style="background: rgba(78, 205, 196, 0.1); padding: 20px; border-radius: 15px; margin: 20px 0; animation: zoomIn 0.8s ease-out;">
+                        <p>🏆 Skor Akhir: <strong style="color: #feca57; font-size: 1.3rem;">${finalScore}</strong></p>
+                        <p>⏱️ Waktu: <strong>${Math.floor(totalTime/60)}:${(totalTime%60).toString().padStart(2,'0')}</strong></p>
+                        <p>✅ Pertanyaan Dijawab: <strong>${gameQuestions.length}</strong></p>
+                        ${timeBonus > 0 ? `<p>⚡ Bonus Waktu: <strong style="color: #4ecdc4;">+${timeBonus}</strong></p>` : ''}
+                    </div>
+                    <div style="margin: 20px 0;">
+                        <span style="font-size: 2rem;">🎊🎉🏍️🎉🎊</span>
+                    </div>
+                    <button class="action-btn" onclick="backToMenu()" style="margin-top: 20px;">
+                        🏠 KEMBALI KE MENU
+                    </button>
+                </div>
+            `;
+
+            playSound('finish');
+        }
+
+        // Fungsi kembali ke menu
+        function backToMenu() {
+            clearInterval(timerInterval);
+            stopEngineSound();
+            
+            // Reset posisi motor ke awal path
+            const motorcycle = document.getElementById('motorcycle');
+            motorcycle.style.offsetDistance = '0%';
+            motorcycle.classList.remove('moving', 'accelerating');
+            
+            document.getElementById('gameArea').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'block';
+            document.getElementById('scoreboard').style.display = 'none';
+            
+            // Reset form
+            document.getElementById('playerName').value = '';
+            document.getElementById('playerName').style.borderColor = '#fff';
+            document.getElementById('playerName').placeholder = 'Masukkan nama Anda';
+        }
+
+        // Fungsi show scoreboard
+        function showScoreboard() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('scoreboard').style.display = 'block';
+            updateScoreboardDisplay();
+        }
+
+        // Fungsi hide scoreboard
+        function hideScoreboard() {
+            document.getElementById('scoreboard').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'block';
+        }
+
+        // Fungsi update scoreboard display
+        function updateScoreboardDisplay() {
+            const scoreList = document.getElementById('scoreList');
+            if (!allScores || allScores.length === 0) {
+                scoreList.innerHTML = '<div style="text-align: center; color: #888;">Belum ada skor tersimpan</div>';
+                return;
+            }
+
+            // Sort by score descending
+            const sortedScores = [...allScores].sort((a, b) => b.score - a.score).slice(0, 10);
+            
+            scoreList.innerHTML = sortedScores.map((score, index) => `
+                <div class="score-item">
+                    <div>
+                        <strong>#${index + 1} ${score.player_name}</strong><br>
+                        <small>Level: ${score.level.toUpperCase()} | Waktu: ${Math.floor(score.time_taken/60)}:${(score.time_taken%60).toString().padStart(2,'0')}</small>
+                    </div>
+                    <div style="text-align: right;">
+                        <strong style="color: #feca57;">${score.score}</strong><br>
+                        <small>${new Date(score.created_at).toLocaleDateString('id-ID')}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Fungsi show tip
+        function showTip() {
+            const tipBubble = document.getElementById('tipBubble');
+            const tipText = document.getElementById('tipText');
+            
+            const randomTip = mechanicTips[Math.floor(Math.random() * mechanicTips.length)];
+            tipText.textContent = randomTip;
+            
+            tipBubble.style.display = 'block';
+            setTimeout(() => {
+                tipBubble.style.display = 'none';
+            }, 4000);
+            
+            playSound('tip');
+        }
+
+        // Fungsi show question tip
+        function showQuestionTip(tip) {
+            const tipBubble = document.getElementById('tipBubble');
+            const tipText = document.getElementById('tipText');
+            
+            tipText.textContent = tip;
+            tipBubble.style.display = 'block';
+            
+            setTimeout(() => {
+                tipBubble.style.display = 'none';
+            }, 3000);
+        }
+
+        // Audio Context untuk efek suara
+        let audioContext;
+        let engineSound;
+        let isEngineRunning = false;
+
+        // Inisialisasi Audio Context
+        function initAudioContext() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // Fungsi untuk membuat suara mesin
+        function createEngineSound() {
+            if (!audioContext) return null;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            const filter = audioContext.createBiquadFilter();
+            
+            oscillator.type = 'sawtooth';
+            oscillator.frequency.setValueAtTime(80, audioContext.currentTime);
+            
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(200, audioContext.currentTime);
+            filter.Q.setValueAtTime(10, audioContext.currentTime);
+            
+            gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+            
+            oscillator.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            return { oscillator, gainNode, filter };
+        }
+
+        // Mulai suara mesin
+        function startEngineSound() {
+            if (!audioContext || isEngineRunning) return;
+            
+            engineSound = createEngineSound();
+            if (engineSound) {
+                engineSound.oscillator.start();
+                isEngineRunning = true;
+                
+                // Variasi suara mesin
+                setInterval(() => {
+                    if (isEngineRunning && engineSound) {
+                        const variation = Math.random() * 20 + 70;
+                        engineSound.oscillator.frequency.setValueAtTime(variation, audioContext.currentTime);
+                    }
+                }, 100);
+            }
+        }
+
+        // Hentikan suara mesin
+        function stopEngineSound() {
+            if (engineSound && isEngineRunning) {
+                engineSound.oscillator.stop();
+                isEngineRunning = false;
+                engineSound = null;
+            }
+        }
+
+        // Efek suara dengan Web Audio API
+        function playSound(type) {
+            initAudioContext();
+            
+            // Visual feedback
+            const body = document.body;
+            
+            switch(type) {
+                case 'correct':
+                    createBeepSound(800, 0.2, 0.1);
+                    body.style.background = 'linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%)';
+                    accelerateMotorcycle();
+                    createExhaustSmoke();
+                    break;
+                case 'wrong':
+                    createBeepSound(300, 0.3, 0.15);
+                    body.style.background = 'linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%)';
+                    break;
+                case 'start':
+                    createStartSound();
+                    body.style.background = 'linear-gradient(135deg, #feca57 0%, #ff9ff3 100%)';
+                    startEngineSound();
+                    break;
+                case 'finish':
+                    createFinishSound();
+                    body.style.background = 'linear-gradient(135deg, #4ecdc4 0%, #feca57 100%)';
+                    stopEngineSound();
+                    break;
+                case 'tip':
+                    createBeepSound(600, 0.1, 0.05);
+                    body.style.background = 'linear-gradient(135deg, #a8edea 0%, #fed6e3 100%)';
+                    break;
+                case 'engine':
+                    if (!isEngineRunning) {
+                        startEngineSound();
+                    }
+                    break;
+            }
+            
+            setTimeout(() => {
+                body.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+            }, 500);
+        }
+
+        // Membuat suara beep
+        function createBeepSound(frequency, duration, volume) {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        // Suara start yang kompleks
+        function createStartSound() {
+            if (!audioContext) return;
+            
+            // Suara starter motor
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    createBeepSound(150 + i * 50, 0.3, 0.1);
+                }, i * 200);
+            }
+            
+            // Suara mesin hidup
+            setTimeout(() => {
+                createBeepSound(400, 0.5, 0.15);
+            }, 800);
+        }
+
+        // Suara finish yang meriah
+        function createFinishSound() {
+            if (!audioContext) return;
+            
+            const notes = [523, 659, 784, 1047]; // C, E, G, C
+            notes.forEach((note, index) => {
+                setTimeout(() => {
+                    createBeepSound(note, 0.3, 0.1);
+                }, index * 150);
+            });
+        }
+
+        // Animasi akselerasi motor
+        function accelerateMotorcycle() {
+            const motorcycle = document.getElementById('motorcycle');
+            motorcycle.classList.add('accelerating');
+            
+            setTimeout(() => {
+                motorcycle.classList.remove('accelerating');
+            }, 300);
+        }
+
+        // Membuat efek asap knalpot
+        function createExhaustSmoke() {
+            const exhaustSmoke = document.getElementById('exhaustSmoke');
+            
+            for (let i = 0; i < 3; i++) {
+                setTimeout(() => {
+                    const particle = document.createElement('div');
+                    particle.className = 'smoke-particle';
+                    particle.style.left = Math.random() * 20 + 'px';
+                    particle.style.bottom = Math.random() * 10 + 'px';
+                    
+                    exhaustSmoke.appendChild(particle);
+                    
+                    setTimeout(() => {
+                        if (particle.parentNode) {
+                            particle.parentNode.removeChild(particle);
+                        }
+                    }, 1000);
+                }, i * 100);
+            }
+        }
+
+        // Animasi motor bergerak
+        function animateMotorcycleMovement() {
+            const motorcycle = document.getElementById('motorcycle');
+            motorcycle.classList.add('moving');
+            
+            // Efek asap berkala saat bergerak
+            const smokeInterval = setInterval(() => {
+                if (motorcycle.classList.contains('moving')) {
+                    createExhaustSmoke();
+                } else {
+                    clearInterval(smokeInterval);
+                }
+            }, 500);
+        }
+
+        // Fungsi toggle suara mesin
+        function toggleEngineSound() {
+            const soundToggle = document.getElementById('soundToggle');
+            
+            if (isEngineRunning) {
+                stopEngineSound();
+                soundToggle.textContent = '🔇 SUARA MATI';
+                soundToggle.style.background = 'linear-gradient(45deg, #ff6b6b, #ee5a24)';
+            } else {
+                initAudioContext();
+                startEngineSound();
+                soundToggle.textContent = '🔊 SUARA HIDUP';
+                soundToggle.style.background = 'linear-gradient(45deg, #4ecdc4, #44a08d)';
+            }
+        }
+
+        // Inisialisasi saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeSDK();
+            await initializeElementSDK();
+            
+            // Auto-hide tip bubble on click outside
+            document.addEventListener('click', (e) => {
+                const tipBubble = document.getElementById('tipBubble');
+                const mechanicChar = document.getElementById('mechanicCharacter');
+                if (!mechanicChar.contains(e.target)) {
+                    tipBubble.style.display = 'none';
+                }
+            });
+
+            // Inisialisasi audio context saat user pertama kali berinteraksi
+            document.addEventListener('click', () => {
+                initAudioContext();
+            }, { once: true });
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a07879956046bc1',t:'MTc2MzQ2OTU1Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
